@@ -12,7 +12,7 @@ import {
   Copy,
   SlidersHorizontal,
 } from "lucide-react";
-import { useOrigin } from "@/lib/use-origin";
+import { useShortOrigin } from "@/lib/use-origin";
 
 interface CreatedLink {
   id: string;
@@ -24,7 +24,7 @@ interface CreatedLink {
 
 export function HomeShortener() {
   const router = useRouter();
-  const origin = useOrigin();
+  const origin = useShortOrigin();
   const [url, setUrl] = useState("");
   const [customSlug, setCustomSlug] = useState("");
   const [expiryPreset, setExpiryPreset] = useState("never");
@@ -40,9 +40,10 @@ export function HomeShortener() {
   useEffect(() => {
     if (!created || !origin) return;
     QRCode.toDataURL(`${origin}/${created.slug}`, {
-      width: 220,
-      margin: 2,
-      color: { dark: "#0D0F12", light: "#FFFFFF" },
+      width: 240,
+      margin: 3,
+      errorCorrectionLevel: "M",
+      color: { dark: "#000000", light: "#FFFFFF" },
     })
       .then(setQrUrl)
       .catch(console.error);

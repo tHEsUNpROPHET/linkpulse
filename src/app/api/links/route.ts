@@ -188,9 +188,9 @@ export async function POST(request: Request) {
         );
       }
     } else {
-      // Generate unique 6-char slug with collision retry
-      for (let attempt = 0; attempt < 5; attempt++) {
-        const candidate = generateSlug(6);
+      // Generate unique 4-char ultra-short slug with collision retry
+      for (let attempt = 0; attempt < 6; attempt++) {
+        const candidate = generateSlug(4);
         const existing = (await sql`
           SELECT id FROM links WHERE LOWER(slug) = LOWER(${candidate}) LIMIT 1
         `) as { id: string }[];
@@ -200,7 +200,7 @@ export async function POST(request: Request) {
         }
       }
       if (!finalSlug) {
-        finalSlug = generateSlug(8);
+        finalSlug = generateSlug(6);
       }
     }
 

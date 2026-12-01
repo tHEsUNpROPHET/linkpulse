@@ -54,7 +54,7 @@ export default async function HomePage() {
               <div className="border-l border-[#222831] p-4 sm:px-5">
                 <div className="text-[11px] font-medium text-[#8B93A1]">Redirect Engine</div>
                 <div className="mt-1.5 font-mono text-base font-semibold text-[#F3F5F8]">
-                  HTTP 307
+                  HTTP 302
                 </div>
               </div>
               <div className="border-t border-[#222831] lg:border-t-0 lg:border-l p-4 sm:px-5">

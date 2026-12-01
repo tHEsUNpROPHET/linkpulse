@@ -20,9 +20,10 @@ export function QrCodeModal({ open, onClose, shortUrl, slug, title }: QrCodeModa
     if (!open || !shortUrl) return;
     QRCode.toDataURL(shortUrl, {
       width: 512,
-      margin: 2,
+      margin: 3,
+      errorCorrectionLevel: "M",
       color: {
-        dark: "#0D0F12",
+        dark: "#000000",
         light: "#FFFFFF",
       },
     })

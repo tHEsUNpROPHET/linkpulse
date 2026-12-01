@@ -29,7 +29,7 @@ import {
   X,
 } from "lucide-react";
 import type { DbLink } from "@/lib/db";
-import { useOrigin } from "@/lib/use-origin";
+import { useShortOrigin } from "@/lib/use-origin";
 import { QrCodeModal } from "./QrCodeModal";
 
 interface DashboardSummary {
@@ -48,7 +48,7 @@ interface TimelinePoint {
 }
 
 export function DashboardClient({ userName }: { userName: string }) {
-  const origin = useOrigin();
+  const origin = useShortOrigin();
   const [now] = useState(() => Date.now());
   const [links, setLinks] = useState<DbLink[]>([]);
   const [timeline, setTimeline] = useState<TimelinePoint[]>([]);
@@ -122,8 +122,9 @@ export function DashboardClient({ userName }: { userName: string }) {
     if (!origin || !activeQrLink) return;
     QRCode.toDataURL(`${origin}/${activeQrLink.slug}`, {
       width: 320,
-      margin: 2,
-      color: { dark: "#0D0F12", light: "#FFFFFF" },
+      margin: 3,
+      errorCorrectionLevel: "M",
+      color: { dark: "#000000", light: "#FFFFFF" },
     })
       .then(setInlineQrUrl)
       .catch(console.error);

@@ -26,7 +26,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import type { AnalyticsBucket, LinkAnalyticsPayload } from "@/lib/analytics";
-import { useOrigin } from "@/lib/use-origin";
+import { useShortOrigin } from "@/lib/use-origin";
 
 interface AnalyticsViewProps {
   data: LinkAnalyticsPayload;
@@ -43,21 +43,22 @@ export function AnalyticsView({
   refreshing = false,
   onTogglePublicStats,
 }: AnalyticsViewProps) {
-  const origin = useOrigin();
+  const origin = useShortOrigin();
   const [now] = useState(() => Date.now());
   const [qrDataUrl, setQrDataUrl] = useState("");
   const [copiedShort, setCopiedShort] = useState(false);
   const [copiedStats, setCopiedStats] = useState(false);
 
-  const shortUrl = origin ? `${origin}/${data.link.slug}` : `/${data.link.slug}`;
-  const publicStatsUrl = origin ? `${origin}/stats/${data.link.slug}` : `/stats/${data.link.slug}`;
+  const shortUrl = `${origin}/${data.link.slug}`;
+  const publicStatsUrl = `${origin}/stats/${data.link.slug}`;
 
   useEffect(() => {
     if (!origin) return;
     QRCode.toDataURL(`${origin}/${data.link.slug}`, {
       width: 320,
-      margin: 2,
-      color: { dark: "#0D0F12", light: "#FFFFFF" },
+      margin: 3,
+      errorCorrectionLevel: "M",
+      color: { dark: "#000000", light: "#FFFFFF" },
     })
       .then(setQrDataUrl)
       .catch(console.error);
@@ -296,13 +297,24 @@ export function AnalyticsView({
           </div>
 
           <div className="mt-5 space-y-2.5">
-            <button
-              onClick={downloadQr}
-              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#232830] bg-[#191D24] py-2 text-xs font-medium text-[#F3F5F8] transition hover:border-[#313844] cursor-pointer"
-            >
-              <Download className="h-3.5 w-3.5 text-[#10B981]" />
-              Download QR PNG
-            </button>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={downloadQr}
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#232830] bg-[#191D24] py-2 text-xs font-medium text-[#F3F5F8] transition hover:border-[#313844] cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5 text-[#10B981]" />
+                PNG
+              </button>
+              <a
+                href={shortUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#232830] bg-[#0D0F12] py-2 text-xs font-medium text-[#F3F5F8] transition hover:border-[#313844]"
+              >
+                Open
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#38BDF8]" />
+              </a>
+            </div>
 
             {mode === "owner" && onTogglePublicStats && (
               <label className="flex items-center justify-between rounded-lg border border-[#232830] bg-[#0D0F12] px-3 py-2 cursor-pointer">

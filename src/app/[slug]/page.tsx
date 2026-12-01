@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { AlertTriangle, Clock, Link2Off, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { ensureSchema, getDb, type DbLink } from "@/lib/db";
 import { generateId, parseReferrer, parseUserAgent } from "@/lib/utils";
 
@@ -37,7 +37,7 @@ export default async function RedirectSlugPage({
   if (dbError) {
     return (
       <StatusCard
-        icon={<AlertTriangle className="h-7 w-7 text-amber-400" />}
+        code="503"
         title="Service Temporarily Unavailable"
         description="We couldn't reach the link database right now. Please try again in a moment."
       />
@@ -47,7 +47,7 @@ export default async function RedirectSlugPage({
   if (!link) {
     return (
       <StatusCard
-        icon={<Link2Off className="h-7 w-7 text-zinc-400" />}
+        code="404"
         title="Short Link Not Found"
         description={`No destination matches "/${slug}". Check the spelling or create a new short link.`}
       />
@@ -57,7 +57,7 @@ export default async function RedirectSlugPage({
   if (!link.is_active) {
     return (
       <StatusCard
-        icon={<AlertTriangle className="h-7 w-7 text-amber-400" />}
+        code="PAUSED"
         title="This Link Is Paused"
         description="The owner has temporarily paused redirects for this short link."
       />
@@ -67,14 +67,13 @@ export default async function RedirectSlugPage({
   if (link.expires_at && new Date(link.expires_at).getTime() <= Date.now()) {
     return (
       <StatusCard
-        icon={<Clock className="h-7 w-7 text-rose-400" />}
+        code="410"
         title="This Link Has Expired"
         description={`"${link.title || link.slug}" reached its scheduled expiration time and is no longer active.`}
       />
     );
   }
 
-  // Record click analytics before issuing the HTTP redirect
   try {
     const reqHeaders = await headers();
     const ua = reqHeaders.get("user-agent");
@@ -101,34 +100,33 @@ export default async function RedirectSlugPage({
     console.error("Failed to record click analytics:", err);
   }
 
-  // Must be outside try/catch because Next.js redirect() throws NEXT_REDIRECT
   redirect(link.original_url);
 }
 
 function StatusCard({
-  icon,
+  code,
   title,
   description,
 }: {
-  icon: React.ReactNode;
+  code: string;
   title: string;
   description: string;
 }) {
   return (
-    <main className="min-h-screen bg-[#09090b] text-zinc-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-2xl border border-zinc-800 bg-zinc-950/90 p-8 text-center shadow-2xl">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-zinc-800 bg-zinc-900">
-          {icon}
+    <main className="min-h-screen bg-[#F6F4EE] bg-drafting text-[#141413] flex items-center justify-center p-6">
+      <div className="w-full max-w-md border border-[#141413] bg-white p-8 shadow-[5px_5px_0px_#141413]">
+        <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#D9441E]">
+          Status · {code}
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-white">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-zinc-400">{description}</p>
-        <div className="mt-7 flex justify-center">
+        <h1 className="mt-3 font-display text-3xl text-[#141413]">{title}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-[#5D5A52]">{description}</p>
+        <div className="mt-7 border-t border-[#DFDCD2] pt-5">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-400"
+            className="inline-flex items-center gap-2 bg-[#141413] px-4 py-2.5 text-xs font-medium text-[#F6F4EE] transition hover:bg-[#2E2D2A]"
           >
-            <ArrowLeft className="h-4 w-4" />
-            Back to LinkPulse
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Return to LinkPulse
           </Link>
         </div>
       </div>

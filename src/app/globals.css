@@ -1,21 +1,37 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-background: #09090b;
-  --color-foreground: #f4f4f5;
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-paper: #F6F4EE;
+  --color-surface: #FFFFFF;
+  --color-tint: #EFECE4;
+  --color-ink: #141413;
+  --color-muted: #5D5A52;
+  --color-subtle: #8A867C;
+  --color-rule: #DFDCD2;
+  --color-signal: #D9441E;
+  --color-signal-hover: #BC3614;
+
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 html,
 body {
-  background-color: #09090b;
-  color: #f4f4f5;
+  background-color: #F6F4EE;
+  color: #141413;
 }
 
-.bg-grid-subtle {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 40px 40px;
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural drafting rules */
+.bg-drafting {
+  background-image: linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
+  background-size: 96px 100%;
 }

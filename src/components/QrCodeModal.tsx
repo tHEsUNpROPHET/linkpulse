@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { Check, Copy, Download, ExternalLink, X } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Download, X } from "lucide-react";
 
 interface QrCodeModalProps {
   open: boolean;
@@ -22,8 +22,8 @@ export function QrCodeModal({ open, onClose, shortUrl, slug, title }: QrCodeModa
       width: 512,
       margin: 2,
       color: {
-        dark: "#09090b",
-        light: "#ffffff",
+        dark: "#141413",
+        light: "#FFFFFF",
       },
     })
       .then(setDataUrl)
@@ -48,23 +48,25 @@ export function QrCodeModal({ open, onClose, shortUrl, slug, title }: QrCodeModa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/50 p-4 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl"
+        className="w-full max-w-sm border border-[#141413] bg-[#F6F4EE] p-6 shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-base font-semibold text-white">QR Code</h2>
-            <p className="mt-0.5 text-xs text-zinc-400 truncate max-w-[240px]">
-              {title || `/${slug}`}
+        <div className="flex items-start justify-between gap-4 border-b border-[#DFDCD2] pb-4">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
+              QR Specimen · 512px PNG
             </p>
+            <h2 className="mt-1 font-display text-2xl leading-none text-[#141413] truncate">
+              {title || `/${slug}`}
+            </h2>
           </div>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-900 hover:text-white cursor-pointer"
+            className="rounded p-1 text-[#5D5A52] transition hover:bg-[#EFECE4] hover:text-[#141413] cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -72,34 +74,34 @@ export function QrCodeModal({ open, onClose, shortUrl, slug, title }: QrCodeModa
         </div>
 
         <div className="mt-5 flex flex-col items-center">
-          <div className="rounded-2xl bg-white p-4 shadow-inner">
+          <div className="border border-[#DFDCD2] bg-white p-4">
             {dataUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={dataUrl}
                 alt={`QR code for ${shortUrl}`}
-                className="h-52 w-52 rounded-lg"
+                className="h-52 w-52"
               />
             ) : (
-              <div className="h-52 w-52 animate-pulse rounded-lg bg-zinc-200" />
+              <div className="h-52 w-52 animate-pulse bg-[#EFECE4]" />
             )}
           </div>
 
-          <div className="mt-4 flex w-full items-center justify-between gap-2 rounded-xl border border-zinc-800 bg-zinc-900/80 px-3 py-2">
-            <span className="truncate font-mono text-xs text-indigo-300">{shortUrl}</span>
+          <div className="mt-4 flex w-full items-center justify-between gap-2 border border-[#DFDCD2] bg-white px-3 py-2">
+            <span className="truncate font-mono text-xs text-[#141413]">{shortUrl}</span>
             <button
               onClick={handleCopy}
-              className="shrink-0 rounded-md p-1.5 text-zinc-400 hover:bg-zinc-800 hover:text-white cursor-pointer"
+              className="shrink-0 p-1 text-[#5D5A52] hover:text-[#141413] cursor-pointer"
               title="Copy short URL"
             >
-              {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#146C4B]" /> : <Copy className="h-3.5 w-3.5" />}
             </button>
           </div>
 
           <div className="mt-4 grid w-full grid-cols-2 gap-2.5">
             <button
               onClick={handleDownload}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-500 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-indigo-400 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded bg-[#D9441E] px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-[#BC3614] cursor-pointer"
             >
               <Download className="h-3.5 w-3.5" />
               Download PNG
@@ -108,10 +110,10 @@ export function QrCodeModal({ open, onClose, shortUrl, slug, title }: QrCodeModa
               href={shortUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2.5 text-xs font-medium text-zinc-200 transition hover:bg-zinc-800"
+              className="inline-flex items-center justify-center gap-1.5 rounded border border-[#141413] bg-white px-3 py-2.5 text-xs font-medium text-[#141413] transition hover:bg-[#EFECE4]"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              Test Link
+              Open Link
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
           </div>
         </div>

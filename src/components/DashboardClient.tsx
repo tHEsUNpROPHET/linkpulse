@@ -3,12 +3,9 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  BarChart3,
+  ArrowUpRight,
   Check,
   Copy,
-  ExternalLink,
-  Link2,
-  MousePointerClick,
   Pause,
   Pencil,
   Play,
@@ -16,7 +13,6 @@ import {
   QrCode,
   Search,
   Trash2,
-  TrendingUp,
   X,
 } from "lucide-react";
 import type { DbLink } from "@/lib/db";
@@ -45,7 +41,6 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "paused" | "expired">("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Create / Edit Modal State
   const [showCreate, setShowCreate] = useState(false);
   const [editingLink, setEditingLink] = useState<DbLink | null>(null);
   const [formUrl, setFormUrl] = useState("");
@@ -56,7 +51,6 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // QR Modal State
   const [qrLink, setQrLink] = useState<DbLink | null>(null);
 
   const fetchLinks = useCallback(async () => {
@@ -185,73 +179,75 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
   }
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 border-b border-[#DFDCD2] pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-white">
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8A867C]">
+            Workspace · {userEmail}
+          </p>
+          <h1 className="mt-1 font-display text-4xl leading-none text-[#141413] sm:text-5xl">
             {userName}
           </h1>
-          <p className="mt-1 text-xs text-zinc-400">
-            Signed in as <span className="font-mono text-zinc-300">{userEmail}</span>
-          </p>
         </div>
         <button
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-500 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-500/20 transition hover:bg-indigo-400 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 bg-[#D9441E] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#BC3614] cursor-pointer"
         >
-          <Plus className="h-4 w-4" />
+          <Plus className="h-3.5 w-3.5" />
           New Short Link
         </button>
       </div>
 
-      {/* KPI Row */}
-      <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <SummaryCard
-          label="Total Links"
-          value={summary.totalLinks.toLocaleString()}
-          icon={<Link2 className="h-4 w-4 text-indigo-400" />}
-        />
-        <SummaryCard
+      {/* Continuous Hairline-Divided 4-Column KPI Strip */}
+      <div className="mt-6 grid grid-cols-2 border border-[#DFDCD2] bg-white lg:grid-cols-4">
+        <KpiCell index="01" label="Total Links" value={summary.totalLinks.toLocaleString()} />
+        <KpiCell
+          index="02"
           label="Total Clicks"
           value={summary.totalClicks.toLocaleString()}
-          icon={<MousePointerClick className="h-4 w-4 text-emerald-400" />}
+          borderLeft
         />
-        <SummaryCard
+        <KpiCell
+          index="03"
           label="Active Links"
           value={summary.activeLinks.toLocaleString()}
-          icon={<Play className="h-4 w-4 text-sky-400" />}
+          borderTopMobile
+          borderLeftLg
         />
-        <SummaryCard
+        <KpiCell
+          index="04"
           label="Top Performing"
           value={summary.topLink ? `/${summary.topLink.slug}` : "—"}
-          sub={summary.topLink ? `${summary.topLink.click_count} clicks` : "Create your first link"}
-          icon={<TrendingUp className="h-4 w-4 text-violet-400" />}
+          sub={summary.topLink ? `${summary.topLink.click_count} clicks` : "No clicks yet"}
+          isMonoValue
+          borderTopMobile
+          borderLeft
         />
       </div>
 
-      {/* Search & Filters */}
+      {/* Toolbar: Search + Editorial Filter Tabs */}
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8A867C]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by alias, title, or destination URL..."
-            className="w-full rounded-xl border border-zinc-800 bg-zinc-950 py-2.5 pl-10 pr-4 text-xs text-white placeholder:text-zinc-500 focus:border-indigo-500 focus:outline-none"
+            placeholder="Filter by alias, title, or destination URL..."
+            className="w-full border border-[#DFDCD2] bg-white py-2.5 pl-9 pr-4 font-mono text-xs text-[#141413] placeholder:text-[#8A867C] focus:border-[#141413] focus:outline-none"
           />
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950 p-1">
+        <div className="inline-flex border border-[#DFDCD2] bg-white p-1">
           {(["all", "active", "paused", "expired"] as const).map((tab) => (
             <button
               key={tab}
               onClick={() => setStatusFilter(tab)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium capitalize transition cursor-pointer ${
+              className={`px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.1em] transition cursor-pointer ${
                 statusFilter === tab
-                  ? "bg-zinc-800 text-white"
-                  : "text-zinc-400 hover:text-zinc-200"
+                  ? "bg-[#141413] text-[#F6F4EE]"
+                  : "text-[#5D5A52] hover:text-[#141413]"
               }`}
             >
               {tab}
@@ -260,108 +256,123 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
         </div>
       </div>
 
-      {/* Links List */}
-      <div className="mt-5 space-y-3">
+      {/* Links Ledger Sheet */}
+      <div className="mt-5 border border-[#DFDCD2] bg-white">
+        <div className="hidden lg:grid grid-cols-12 border-b border-[#DFDCD2] bg-[#FAF9F5] px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
+          <div className="col-span-5">Link &amp; Destination</div>
+          <div className="col-span-2">Status</div>
+          <div className="col-span-2 text-right">Clicks</div>
+          <div className="col-span-3 text-right">Controls</div>
+        </div>
+
         {loading ? (
-          <div className="space-y-3">
+          <div className="divide-y divide-[#DFDCD2]">
             {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-24 animate-pulse rounded-2xl border border-zinc-900 bg-zinc-950"
-              />
+              <div key={n} className="h-20 animate-pulse bg-[#FAF9F5]/60" />
             ))}
           </div>
         ) : links.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-950/60 p-12 text-center">
-            <Link2 className="mx-auto h-8 w-8 text-zinc-600" />
-            <h3 className="mt-3 text-sm font-semibold text-white">No links found</h3>
-            <p className="mt-1 text-xs text-zinc-400">
-              Create a new short link or adjust your search filter.
+          <div className="p-12 text-center">
+            <p className="font-display text-2xl text-[#141413]">No matching links</p>
+            <p className="mt-1 text-xs text-[#5D5A52]">
+              Create a new short link or clear your active filter.
             </p>
             <button
               onClick={openCreateModal}
-              className="mt-5 inline-flex items-center gap-1.5 rounded-xl bg-indigo-500 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-400 cursor-pointer"
+              className="mt-5 inline-flex items-center gap-1.5 bg-[#D9441E] px-4 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white hover:bg-[#BC3614] cursor-pointer"
             >
               <Plus className="h-3.5 w-3.5" />
               Create Short Link
             </button>
           </div>
         ) : (
-          links.map((link) => {
-            const isExpired = Boolean(link.expires_at && new Date(link.expires_at).getTime() <= now);
-            const shortUrl = origin ? `${origin}/${link.slug}` : `/${link.slug}`;
+          <div className="divide-y divide-[#DFDCD2]">
+            {links.map((link) => {
+              const isExpired = Boolean(link.expires_at && new Date(link.expires_at).getTime() <= now);
+              const shortUrl = origin ? `${origin}/${link.slug}` : `/${link.slug}`;
 
-            const badge = !link.is_active
-              ? { text: "Paused", cls: "border-amber-500/30 bg-amber-500/10 text-amber-300" }
-              : isExpired
-                ? { text: "Expired", cls: "border-rose-500/30 bg-rose-500/10 text-rose-300" }
-                : { text: "Active", cls: "border-emerald-500/30 bg-emerald-500/10 text-emerald-300" };
+              const status = !link.is_active
+                ? { text: "Paused", dot: "bg-[#9A6312]", cls: "text-[#9A6312] bg-[#FBF3E4]" }
+                : isExpired
+                  ? { text: "Expired", dot: "bg-[#B4232C]", cls: "text-[#B4232C] bg-[#FCECED]" }
+                  : { text: "Active", dot: "bg-[#146C4B]", cls: "text-[#146C4B] bg-[#EAF4EF]" };
 
-            return (
-              <div
-                key={link.id}
-                className="rounded-2xl border border-zinc-800/90 bg-zinc-950/90 p-4 sm:p-5 transition hover:border-zinc-700"
-              >
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-sm text-white truncate max-w-xs sm:max-w-md">
+              return (
+                <div
+                  key={link.id}
+                  className="grid grid-cols-1 gap-4 px-5 py-4 transition hover:bg-[#FAF9F5]/80 lg:grid-cols-12 lg:items-center"
+                >
+                  {/* Link & Destination */}
+                  <div className="min-w-0 lg:col-span-5">
+                    <div className="flex items-center gap-2">
+                      <span className="truncate text-sm font-semibold text-[#141413]">
                         {link.title || `/${link.slug}`}
                       </span>
-                      <span className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>
-                        {badge.text}
-                      </span>
-                      {link.expires_at && !isExpired && (
-                        <span className="text-[11px] text-zinc-500">
-                          Expires {new Date(link.expires_at).toLocaleDateString()}
-                        </span>
-                      )}
                     </div>
-
-                    <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
                       <a
                         href={shortUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono font-medium text-indigo-400 hover:text-indigo-300"
+                        className="inline-flex items-center gap-1 font-mono text-xs font-medium text-[#D9441E] hover:underline underline-offset-4"
                       >
-                        {shortUrl}
-                        <ExternalLink className="h-3 w-3" />
+                        /{link.slug}
+                        <ArrowUpRight className="h-3 w-3" />
                       </a>
                       <button
                         onClick={() => handleCopy(link)}
-                        className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-0.5 text-[11px] text-zinc-300 hover:bg-zinc-800 hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1 border border-[#DFDCD2] bg-white px-2 py-0.5 font-mono text-[10px] text-[#5D5A52] transition hover:border-[#141413] hover:text-[#141413] cursor-pointer"
                       >
                         {copiedId === link.id ? (
                           <>
-                            <Check className="h-3 w-3 text-emerald-400" />
+                            <Check className="h-2.5 w-2.5 text-[#146C4B]" />
                             Copied
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3 w-3" />
+                            <Copy className="h-2.5 w-2.5" />
                             Copy
                           </>
                         )}
                       </button>
                     </div>
-
-                    <p className="mt-1.5 truncate text-xs text-zinc-500">{link.original_url}</p>
+                    <p className="mt-1 truncate font-mono text-[11px] text-[#8A867C]">
+                      {link.original_url}
+                    </p>
                   </div>
 
-                  {/* Right Actions */}
-                  <div className="flex flex-wrap items-center gap-2">
+                  {/* Status */}
+                  <div className="lg:col-span-2">
+                    <span
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] ${status.cls}`}
+                    >
+                      <span className={`h-1.5 w-1.5 rounded-full ${status.dot}`} />
+                      {status.text}
+                    </span>
+                    {link.expires_at && !isExpired && (
+                      <div className="mt-1 font-mono text-[10px] text-[#8A867C]">
+                        Exp {new Date(link.expires_at).toLocaleDateString()}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Clicks */}
+                  <div className="lg:col-span-2 lg:text-right">
                     <Link
                       href={`/links/${link.id}`}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-xs font-semibold text-indigo-300 transition hover:bg-indigo-500/20"
+                      className="inline-flex items-center gap-1.5 border border-[#DFDCD2] bg-[#FAF9F5] px-3 py-1.5 font-mono text-xs font-medium tabular-nums text-[#141413] transition hover:border-[#141413] hover:bg-white"
                     >
-                      <BarChart3 className="h-3.5 w-3.5" />
-                      {link.click_count} clicks
+                      <span>{link.click_count}</span>
+                      <span className="text-[#8A867C]">clicks</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#D9441E]" />
                     </Link>
+                  </div>
 
+                  {/* Controls */}
+                  <div className="flex items-center gap-1.5 lg:col-span-3 lg:justify-end">
                     <button
                       onClick={() => setQrLink(link)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800 hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1 border border-[#DFDCD2] bg-white px-2.5 py-1.5 font-mono text-[11px] text-[#141413] transition hover:border-[#141413] cursor-pointer"
                       title="Show QR Code"
                     >
                       <QrCode className="h-3.5 w-3.5" />
@@ -370,7 +381,7 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
 
                     <button
                       onClick={() => handleToggleActive(link)}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-white cursor-pointer"
+                      className="border border-[#DFDCD2] bg-white p-1.5 text-[#5D5A52] transition hover:border-[#141413] hover:text-[#141413] cursor-pointer"
                       title={link.is_active ? "Pause link" : "Resume link"}
                     >
                       {link.is_active ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
@@ -378,7 +389,7 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
 
                     <button
                       onClick={() => openEditModal(link)}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-300 transition hover:bg-zinc-800 hover:text-white cursor-pointer"
+                      className="border border-[#DFDCD2] bg-white p-1.5 text-[#5D5A52] transition hover:border-[#141413] hover:text-[#141413] cursor-pointer"
                       title="Edit link"
                     >
                       <Pencil className="h-3.5 w-3.5" />
@@ -386,36 +397,41 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
 
                     <button
                       onClick={() => handleDelete(link)}
-                      className="rounded-xl border border-zinc-800 bg-zinc-900 p-2 text-zinc-400 transition hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-300 cursor-pointer"
+                      className="border border-[#DFDCD2] bg-white p-1.5 text-[#8A867C] transition hover:border-[#B4232C] hover:text-[#B4232C] cursor-pointer"
                       title="Delete link"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
-              </div>
-            );
-          })
+              );
+            })}
+          </div>
         )}
       </div>
 
-      {/* Create / Edit Link Modal */}
+      {/* Create / Edit Modal */}
       {showCreate && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#141413]/50 p-4 backdrop-blur-[2px]"
           onClick={() => setShowCreate(false)}
         >
           <div
-            className="w-full max-w-lg rounded-2xl border border-zinc-800 bg-zinc-950 p-6 shadow-2xl"
+            className="w-full max-w-lg border border-[#141413] bg-[#F6F4EE] p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-white">
-                {editingLink ? `Edit /${editingLink.slug}` : "Create Short Link"}
-              </h2>
+            <div className="flex items-start justify-between border-b border-[#DFDCD2] pb-4">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
+                  {editingLink ? "Update Record" : "New Redirect"}
+                </p>
+                <h2 className="mt-1 font-display text-2xl text-[#141413]">
+                  {editingLink ? `Edit /${editingLink.slug}` : "Create Short Link"}
+                </h2>
+              </div>
               <button
                 onClick={() => setShowCreate(false)}
-                className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-900 hover:text-white cursor-pointer"
+                className="p-1 text-[#5D5A52] hover:text-[#141413] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -423,7 +439,7 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
 
             <form onSubmit={handleSaveLink} className="mt-5 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
                   Destination URL *
                 </label>
                 <input
@@ -432,27 +448,27 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
                   onChange={(e) => setFormUrl(e.target.value)}
                   placeholder="https://example.com/your-long-url"
                   required
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+                  className="w-full border border-[#DFDCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#141413] placeholder:text-[#A39E93] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                  <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
                     Label / Title
                   </label>
                   <input
                     type="text"
                     value={formTitle}
                     onChange={(e) => setFormTitle(e.target.value)}
-                    placeholder="My Portfolio Site"
-                    className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+                    placeholder="Release Notes"
+                    className="w-full border border-[#DFDCD2] bg-white px-3.5 py-2.5 text-xs text-[#141413] placeholder:text-[#A39E93] focus:border-[#141413] focus:outline-none"
                   />
                 </div>
 
                 {!editingLink && (
                   <div>
-                    <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                    <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
                       Custom Alias (optional)
                     </label>
                     <input
@@ -460,59 +476,59 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
                       value={formSlug}
                       onChange={(e) => setFormSlug(e.target.value)}
                       placeholder="auto-generated"
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-600 focus:border-indigo-500 focus:outline-none"
+                      className="w-full border border-[#DFDCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#141413] placeholder:text-[#A39E93] focus:border-[#141413] focus:outline-none"
                     />
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
                   Expiration Date &amp; Time (optional)
                 </label>
                 <input
                   type="datetime-local"
                   value={formExpiry}
                   onChange={(e) => setFormExpiry(e.target.value)}
-                  className="w-full rounded-xl border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none"
+                  className="w-full border border-[#DFDCD2] bg-white px-3.5 py-2.5 font-mono text-xs text-[#141413] focus:border-[#141413] focus:outline-none"
                 />
               </div>
 
-              <label className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 px-3.5 py-2.5 cursor-pointer">
+              <label className="flex items-center justify-between border border-[#DFDCD2] bg-white px-3.5 py-3 cursor-pointer">
                 <div>
-                  <div className="text-xs font-medium text-zinc-200">Public Analytics Page</div>
-                  <div className="text-[11px] text-zinc-500">
-                    Allow anyone with /stats/alias to view live click stats
+                  <div className="text-xs font-medium text-[#141413]">Public Analytics Page</div>
+                  <div className="font-mono text-[10px] text-[#8A867C]">
+                    Share read-only telemetry at /stats/alias
                   </div>
                 </div>
                 <input
                   type="checkbox"
                   checked={formPublicStats}
                   onChange={(e) => setFormPublicStats(e.target.checked)}
-                  className="h-4 w-4 accent-indigo-500 cursor-pointer"
+                  className="h-4 w-4 accent-[#D9441E] cursor-pointer"
                 />
               </label>
 
               {formError && (
-                <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300">
+                <div className="border border-[#B4232C]/25 bg-[#FCECED] px-3.5 py-2.5 font-mono text-xs text-[#B4232C]">
                   {formError}
                 </div>
               )}
 
-              <div className="flex justify-end gap-2.5 pt-2">
+              <div className="flex justify-end gap-2.5 border-t border-[#DFDCD2] pt-4">
                 <button
                   type="button"
                   onClick={() => setShowCreate(false)}
-                  className="rounded-xl border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800 cursor-pointer"
+                  className="border border-[#DFDCD2] bg-white px-4 py-2 text-xs font-medium text-[#141413] hover:border-[#141413] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-xl bg-indigo-500 px-5 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400 disabled:opacity-60 cursor-pointer"
+                  className="bg-[#D9441E] px-5 py-2 text-xs font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#BC3614] disabled:opacity-60 cursor-pointer"
                 >
-                  {saving ? "Saving..." : editingLink ? "Save Changes" : "Create Short Link"}
+                  {saving ? "Saving..." : editingLink ? "Save Changes" : "Create Link"}
                 </button>
               </div>
             </form>
@@ -520,7 +536,6 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
         </div>
       )}
 
-      {/* QR Code Modal */}
       {qrLink && (
         <QrCodeModal
           open={Boolean(qrLink)}
@@ -534,27 +549,43 @@ export function DashboardClient({ userName, userEmail }: { userName: string; use
   );
 }
 
-function SummaryCard({
+function KpiCell({
+  index,
   label,
   value,
   sub,
-  icon,
+  isMonoValue = false,
+  borderLeft = false,
+  borderLeftLg = false,
+  borderTopMobile = false,
 }: {
+  index: string;
   label: string;
   value: string;
   sub?: string;
-  icon: React.ReactNode;
+  isMonoValue?: boolean;
+  borderLeft?: boolean;
+  borderLeftLg?: boolean;
+  borderTopMobile?: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-800/90 bg-zinc-950/90 p-5">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-zinc-400">{label}</span>
-        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 bg-zinc-900">
-          {icon}
-        </span>
+    <div
+      className={`p-5 ${borderLeft ? "border-l border-[#DFDCD2]" : ""} ${
+        borderLeftLg ? "lg:border-l lg:border-[#DFDCD2]" : ""
+      } ${borderTopMobile ? "border-t border-[#DFDCD2] lg:border-t-0" : ""}`}
+    >
+      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
+        <span className="text-[#8A867C]">{label}</span>
+        <span className="text-[#D9441E]">{index}</span>
       </div>
-      <div className="mt-3 truncate text-2xl font-semibold tracking-tight text-white">{value}</div>
-      {sub && <p className="mt-1 text-xs text-zinc-500">{sub}</p>}
+      <div
+        className={`mt-2.5 truncate tabular-nums text-[#141413] ${
+          isMonoValue ? "font-mono text-lg font-semibold pt-1" : "font-display text-4xl leading-none"
+        }`}
+      >
+        {value}
+      </div>
+      {sub && <p className="mt-1.5 font-mono text-[11px] text-[#8A867C]">{sub}</p>}
     </div>
   );
 }

@@ -1,6 +1,8 @@
-# LinkPulse — Full-Stack URL Shortener & Click Analytics
+# LinkPulse — URL Shortener & Click Telemetry
 
-A production-ready full-stack URL shortener with custom aliases, link expiration, downloadable QR codes, public stats pages, and real-time click telemetry built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Neon Serverless PostgreSQL**.
+Built by **Wojciech Kozłowski**.
+
+A full-stack URL shortener with custom aliases, link expiration, downloadable QR codes, public stats pages, and real-time click telemetry built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Neon Serverless PostgreSQL**.
 
 ## Key Features
 - **Instant URL Shortening:** Create auto-generated or custom short aliases with strict `http(s)` URL validation and reserved-route protection.

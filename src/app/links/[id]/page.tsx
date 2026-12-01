@@ -82,22 +82,18 @@ export default function LinkAnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#09090b]">
+    <div className="min-h-screen flex flex-col bg-[#F6F4EE]">
       <Navbar />
       <main className="flex-1">
         {loading ? (
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-4">
-            <div className="h-10 w-64 animate-pulse rounded-xl bg-zinc-900" />
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-              {[1, 2, 3, 4].map((i) => (
-                <div key={i} className="h-28 animate-pulse rounded-2xl bg-zinc-900" />
-              ))}
-            </div>
-            <div className="h-72 animate-pulse rounded-2xl bg-zinc-900" />
+            <div className="h-10 w-64 animate-pulse bg-[#EFECE4]" />
+            <div className="h-28 animate-pulse bg-white border border-[#DFDCD2]" />
+            <div className="h-72 animate-pulse bg-white border border-[#DFDCD2]" />
           </div>
         ) : error || !data ? (
           <div className="mx-auto max-w-lg px-4 py-20 text-center">
-            <p className="text-sm text-rose-400">{error || "Analytics not found."}</p>
+            <p className="font-mono text-xs text-[#B4232C]">{error || "Analytics not found."}</p>
           </div>
         ) : (
           <AnalyticsView
@@ -109,6 +105,12 @@ export default function LinkAnalyticsPage() {
           />
         )}
       </main>
+      <footer className="border-t border-[#DFDCD2] bg-[#F6F4EE]">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 text-xs text-[#8A867C] sm:px-6">
+          <span>LinkPulse · Built by Wojciech Kozłowski</span>
+          <span className="font-mono text-[11px]">PostgreSQL Live</span>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -231,7 +231,7 @@ export function AnalyticsView({
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.timeline} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
+              <AreaChart data={data.timeline} margin={{ top: 8, right: 16, left: -24, bottom: 0 }}>
                 <defs>
                   <linearGradient id="vermilionFill" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="#D9441E" stopOpacity={0.2} />
@@ -244,6 +244,7 @@ export function AnalyticsView({
                   tick={{ fill: "#8A867C", fontSize: 10, fontFamily: "var(--font-mono)" }}
                   tickLine={false}
                   axisLine={{ stroke: "#DFDCD2" }}
+                  padding={{ left: 6, right: 14 }}
                   minTickGap={18}
                 />
                 <YAxis

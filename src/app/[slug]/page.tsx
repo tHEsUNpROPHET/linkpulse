@@ -113,17 +113,17 @@ function StatusCard({
   description: string;
 }) {
   return (
-    <main className="min-h-screen bg-[#F6F4EE] bg-drafting text-[#141413] flex items-center justify-center p-6">
-      <div className="w-full max-w-md border border-[#141413] bg-white p-8 shadow-[5px_5px_0px_#141413]">
-        <div className="font-mono text-xs uppercase tracking-[0.16em] text-[#D9441E]">
+    <main className="min-h-screen bg-[#0D0F12] text-[#F3F5F8] flex items-center justify-center p-6">
+      <div className="w-full max-w-md rounded-xl border border-[#232830] bg-[#13171D] p-7 shadow-2xl">
+        <div className="font-mono text-xs uppercase tracking-[0.12em] text-[#2DD4BF]">
           Status · {code}
         </div>
-        <h1 className="mt-3 font-display text-3xl text-[#141413]">{title}</h1>
-        <p className="mt-2 text-sm leading-relaxed text-[#5D5A52]">{description}</p>
-        <div className="mt-7 border-t border-[#DFDCD2] pt-5">
+        <h1 className="mt-2.5 text-lg font-semibold text-[#F3F5F8]">{title}</h1>
+        <p className="mt-2 text-xs leading-relaxed text-[#949BA8]">{description}</p>
+        <div className="mt-6 border-t border-[#222831] pt-5">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 bg-[#141413] px-4 py-2.5 text-xs font-medium text-[#F6F4EE] transition hover:bg-[#2E2D2A]"
+            className="inline-flex items-center gap-2 rounded-lg bg-[#10B981] px-4 py-2 text-xs font-semibold text-[#041D15] transition hover:bg-[#34D399]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Return to LinkPulse

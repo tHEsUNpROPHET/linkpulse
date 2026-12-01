@@ -1,37 +1,31 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-paper: #F6F4EE;
-  --color-surface: #FFFFFF;
-  --color-tint: #EFECE4;
-  --color-ink: #141413;
-  --color-muted: #5D5A52;
-  --color-subtle: #8A867C;
-  --color-rule: #DFDCD2;
-  --color-signal: #D9441E;
-  --color-signal-hover: #BC3614;
+  --color-obsidian: #0D0F12;
+  --color-sidebar: #0A0C0F;
+  --color-panel: #14171C;
+  --color-panel-hover: #191D24;
+  --color-border: #232830;
+  --color-border-strong: #313844;
+  --color-accent: #10B981;
+  --color-cyan: #38BDF8;
 
-  --font-display: var(--font-display);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);
 }
 
 html,
 body {
-  background-color: #F6F4EE;
-  color: #141413;
-}
-
-.font-display {
-  font-family: var(--font-display), Georgia, serif;
+  background-color: #0D0F12;
+  color: #F3F5F8;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle architectural drafting rules */
-.bg-drafting {
-  background-image: linear-gradient(to right, rgba(20, 20, 19, 0.035) 1px, transparent 1px);
-  background-size: 96px 100%;
+.panel-surface {
+  background-color: #14171C;
+  border: 1px solid #232830;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
 }

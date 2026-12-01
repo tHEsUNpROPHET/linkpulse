@@ -3,6 +3,7 @@ import { z } from "zod";
 import { ensureSchema, getDb, type DbLink } from "@/lib/db";
 import { getSession } from "@/lib/auth";
 import {
+  formatCountryName,
   generateId,
   generateSlug,
   getClientIp,
@@ -35,13 +36,51 @@ export async function GET(request: Request) {
     const search = (searchParams.get("search") || "").trim().toLowerCase();
     const status = searchParams.get("status") || "all";
 
-    const allLinks = (await sql`
-      SELECT id, user_id, slug, original_url, title, is_active, is_public_stats,
-             expires_at, click_count, created_at, updated_at
-      FROM links
-      WHERE user_id = ${user.id}
-      ORDER BY created_at DESC
-    `) as DbLink[];
+    const [rawAllLinks, rawTimelineRows, rawCountryRows] = await Promise.all([
+      sql`
+        SELECT id, user_id, slug, original_url, title, is_active, is_public_stats,
+               expires_at, click_count, created_at, updated_at
+        FROM links
+        WHERE user_id = ${user.id}
+        ORDER BY created_at DESC
+      `,
+      sql`
+        SELECT
+          TO_CHAR(DATE_TRUNC('day', c.clicked_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS day,
+          COUNT(*)::int AS clicks
+        FROM clicks c
+        INNER JOIN links l ON l.id = c.link_id
+        WHERE l.user_id = ${user.id}
+          AND c.clicked_at >= NOW() - INTERVAL '14 days'
+        GROUP BY 1
+        ORDER BY 1 ASC
+      `,
+      sql`
+        SELECT c.country AS code, COUNT(*)::int AS count
+        FROM clicks c
+        INNER JOIN links l ON l.id = c.link_id
+        WHERE l.user_id = ${user.id}
+        GROUP BY c.country
+        ORDER BY count DESC
+        LIMIT 1
+      `,
+    ]);
+
+    const allLinks = rawAllLinks as DbLink[];
+
+    const countryRows = rawCountryRows as { code: string; count: number }[];
+    const topCountry = countryRows[0] ? formatCountryName(countryRows[0].code) : "—";
+
+    const timelineRows = rawTimelineRows as { day: string; clicks: number }[];
+    const dayMap = new Map(timelineRows.map((r) => [r.day, Number(r.clicks)]));
+    const timeline: { date: string; label: string; clicks: number }[] = [];
+    const today = new Date();
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate() - i));
+      const iso = d.toISOString().slice(0, 10);
+      const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+      timeline.push({ date: iso, label, clicks: dayMap.get(iso) ?? 0 });
+    }
 
     const now = Date.now();
     const isExpired = (l: DbLink) => Boolean(l.expires_at && new Date(l.expires_at).getTime() <= now);
@@ -50,6 +89,8 @@ export async function GET(request: Request) {
       totalLinks: allLinks.length,
       totalClicks: allLinks.reduce((acc, l) => acc + Number(l.click_count), 0),
       activeLinks: allLinks.filter((l) => l.is_active && !isExpired(l)).length,
+      clicksToday: timeline[timeline.length - 1]?.clicks ?? 0,
+      topCountry,
       topLink:
         allLinks.length > 0
           ? [...allLinks].sort((a, b) => Number(b.click_count) - Number(a.click_count))[0]
@@ -68,7 +109,7 @@ export async function GET(request: Request) {
       return true;
     });
 
-    return NextResponse.json({ links: filtered, summary });
+    return NextResponse.json({ links: filtered, summary, timeline });
   } catch (err) {
     console.error("GET /api/links error:", err);
     return NextResponse.json({ error: "Failed to load links." }, { status: 500 });

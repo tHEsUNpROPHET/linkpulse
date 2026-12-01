@@ -63,22 +63,22 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F4EE] bg-drafting">
+    <div className="min-h-screen flex flex-col bg-[#0D0F12]">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md border border-[#141413] bg-white p-6 sm:p-8 shadow-[5px_5px_0px_#141413]">
-          <div className="grid grid-cols-2 border border-[#DFDCD2] bg-[#FAF9F5] p-1">
+        <div className="w-full max-w-md rounded-xl border border-[#232830] bg-[#13171D] p-6 sm:p-7 shadow-2xl">
+          <div className="grid grid-cols-2 rounded-lg border border-[#252B35] bg-[#0D0F12] p-0.5">
             <button
               type="button"
               onClick={() => {
                 setMode("login");
                 setError(null);
               }}
-              className={`py-2 font-mono text-[11px] uppercase tracking-[0.1em] transition cursor-pointer ${
+              className={`rounded-md py-2 text-xs font-medium transition cursor-pointer ${
                 mode === "login"
-                  ? "bg-[#141413] text-[#F6F4EE]"
-                  : "text-[#5D5A52] hover:text-[#141413]"
+                  ? "bg-[#1A1F27] text-[#F3F5F8]"
+                  : "text-[#6B7280] hover:text-[#949BA8]"
               }`}
             >
               Sign In
@@ -89,80 +89,74 @@ export default function LoginPage() {
                 setMode("register");
                 setError(null);
               }}
-              className={`py-2 font-mono text-[11px] uppercase tracking-[0.1em] transition cursor-pointer ${
+              className={`rounded-md py-2 text-xs font-medium transition cursor-pointer ${
                 mode === "register"
-                  ? "bg-[#141413] text-[#F6F4EE]"
-                  : "text-[#5D5A52] hover:text-[#141413]"
+                  ? "bg-[#1A1F27] text-[#F3F5F8]"
+                  : "text-[#6B7280] hover:text-[#949BA8]"
               }`}
             >
-              Register
+              Create Account
             </button>
           </div>
 
-          <h1 className="mt-6 font-display text-3xl leading-tight text-[#141413]">
-            {mode === "login" ? "Sign in to LinkPulse" : "Create your workspace"}
+          <h1 className="mt-6 text-lg font-semibold tracking-[-0.02em] text-[#F3F5F8]">
+            {mode === "login" ? "Welcome back" : "Create your LinkPulse workspace"}
           </h1>
-          <p className="mt-1.5 text-xs leading-relaxed text-[#5D5A52]">
+          <p className="mt-1 text-xs text-[#8B93A1]">
             {mode === "login"
-              ? "Manage short links, custom aliases, and click telemetry."
-              : "Set up an account to organize links and track redirect analytics."}
+              ? "Sign in to manage short links and view real-time analytics."
+              : "Track custom short links, QR codes, and click velocity."}
           </p>
 
           <button
             type="button"
             onClick={handleDemo}
             disabled={loadingDemo}
-            className="mt-5 w-full inline-flex items-center justify-between border border-[#141413] bg-[#FAF9F5] px-4 py-3 text-xs font-medium text-[#141413] transition hover:bg-[#EFECE4] disabled:opacity-60 cursor-pointer"
+            className="mt-5 w-full inline-flex items-center justify-between rounded-lg border border-[#10B981]/30 bg-[#10B981]/10 px-4 py-2.5 text-xs font-medium text-[#2DD4BF] transition hover:bg-[#10B981]/15 disabled:opacity-60 cursor-pointer"
           >
             <span>
-              {loadingDemo ? "Opening Demo Workspace..." : "Continue with Pre-seeded Demo Account"}
+              {loadingDemo ? "Loading Demo Workspace..." : "One-Click Demo Account (Pre-seeded Data)"}
             </span>
-            <ArrowUpRight className="h-4 w-4 text-[#D9441E]" />
+            <ArrowUpRight className="h-4 w-4" />
           </button>
 
-          <div className="my-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-[#DFDCD2]" />
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
+          <div className="my-5 flex items-center gap-3">
+            <div className="h-px flex-1 bg-[#222831]" />
+            <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#6B7280]">
               or email
             </span>
-            <div className="h-px flex-1 bg-[#DFDCD2]" />
+            <div className="h-px flex-1 bg-[#222831]" />
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "register" && (
               <div>
-                <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
-                  Name
-                </label>
+                <label className="mb-1.5 block text-xs font-medium text-[#949BA8]">Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Alex Rivera"
                   required
-                  className="w-full border border-[#DFDCD2] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#A39E93] focus:border-[#141413] focus:bg-white focus:outline-none"
+                  className="w-full rounded-lg border border-[#252B35] bg-[#1A1F27] px-3.5 py-2.5 text-xs text-[#F3F5F8] placeholder:text-[#6B7280] focus:border-[#10B981]/60 focus:outline-none"
                 />
               </div>
             )}
 
             <div>
-              <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
-                Email
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-[#949BA8]">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full border border-[#DFDCD2] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#A39E93] focus:border-[#141413] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#252B35] bg-[#1A1F27] px-3.5 py-2.5 text-xs text-[#F3F5F8] placeholder:text-[#6B7280] focus:border-[#10B981]/60 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
-                Password
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-[#949BA8]">Password</label>
               <input
                 type="password"
                 value={password}
@@ -170,12 +164,12 @@ export default function LoginPage() {
                 placeholder={mode === "register" ? "At least 8 characters" : "••••••••"}
                 required
                 minLength={mode === "register" ? 8 : 1}
-                className="w-full border border-[#DFDCD2] bg-[#FAF9F5] px-3.5 py-2.5 text-sm text-[#141413] placeholder:text-[#A39E93] focus:border-[#141413] focus:bg-white focus:outline-none"
+                className="w-full rounded-lg border border-[#252B35] bg-[#1A1F27] px-3.5 py-2.5 text-xs text-[#F3F5F8] placeholder:text-[#6B7280] focus:border-[#10B981]/60 focus:outline-none"
               />
             </div>
 
             {error && (
-              <div className="border border-[#B4232C]/25 bg-[#FCECED] px-3.5 py-2.5 font-mono text-xs text-[#B4232C]">
+              <div className="rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
                 {error}
               </div>
             )}
@@ -183,7 +177,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#D9441E] px-4 py-3 text-xs font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-[#BC3614] disabled:opacity-60 cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#10B981] to-[#14B8A6] px-4 py-2.5 text-xs font-semibold text-[#041D15] transition hover:brightness-110 disabled:opacity-60 cursor-pointer"
             >
               {loading
                 ? "Please wait..."

@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { AnalyticsView } from "@/components/AnalyticsView";
 import type { LinkAnalyticsPayload } from "@/lib/analytics";
 
 export default function LinkAnalyticsPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
+  const [user, setUser] = useState<{ id: string; name: string; email: string } | null>(null);
   const [data, setData] = useState<LinkAnalyticsPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -31,6 +32,13 @@ export default function LinkAnalyticsPage() {
 
   useEffect(() => {
     let active = true;
+    fetch("/api/auth/me")
+      .then((r) => (r.ok ? r.json() : { user: null }))
+      .then((d) => {
+        if (active) setUser(d.user ?? null);
+      })
+      .catch(() => {});
+
     fetch(`/api/links/${params.id}`)
       .then(async (res) => {
         if (!active) return;
@@ -82,35 +90,30 @@ export default function LinkAnalyticsPage() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F4EE]">
-      <Navbar />
-      <main className="flex-1">
-        {loading ? (
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-4">
-            <div className="h-10 w-64 animate-pulse bg-[#EFECE4]" />
-            <div className="h-28 animate-pulse bg-white border border-[#DFDCD2]" />
-            <div className="h-72 animate-pulse bg-white border border-[#DFDCD2]" />
+    <AppShell user={user}>
+      {loading ? (
+        <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 space-y-4">
+          <div className="h-8 w-56 animate-pulse rounded-lg bg-[#14171C]" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-24 animate-pulse rounded-xl bg-[#14171C]" />
+            ))}
           </div>
-        ) : error || !data ? (
-          <div className="mx-auto max-w-lg px-4 py-20 text-center">
-            <p className="font-mono text-xs text-[#B4232C]">{error || "Analytics not found."}</p>
-          </div>
-        ) : (
-          <AnalyticsView
-            data={data}
-            mode="owner"
-            onRefresh={handleRefresh}
-            refreshing={refreshing}
-            onTogglePublicStats={handleTogglePublicStats}
-          />
-        )}
-      </main>
-      <footer className="border-t border-[#DFDCD2] bg-[#F6F4EE]">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 text-xs text-[#8A867C] sm:px-6">
-          <span>LinkPulse · Built by Wojciech Kozłowski</span>
-          <span className="font-mono text-[11px]">PostgreSQL Live</span>
+          <div className="h-72 animate-pulse rounded-xl bg-[#14171C]" />
         </div>
-      </footer>
-    </div>
+      ) : error || !data ? (
+        <div className="mx-auto max-w-lg px-4 py-20 text-center">
+          <p className="text-xs text-rose-400">{error || "Analytics not found."}</p>
+        </div>
+      ) : (
+        <AnalyticsView
+          data={data}
+          mode="owner"
+          onRefresh={handleRefresh}
+          refreshing={refreshing}
+          onTogglePublicStats={handleTogglePublicStats}
+        />
+      )}
+    </AppShell>
   );
 }

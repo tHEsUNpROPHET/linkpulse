@@ -16,10 +16,14 @@ import {
   ArrowLeft,
   ArrowUpRight,
   Check,
+  Clock,
   Copy,
   Download,
+  Globe,
+  MousePointerClick,
   RefreshCw,
   Share2,
+  TrendingUp,
 } from "lucide-react";
 import type { AnalyticsBucket, LinkAnalyticsPayload } from "@/lib/analytics";
 import { useOrigin } from "@/lib/use-origin";
@@ -53,7 +57,7 @@ export function AnalyticsView({
     QRCode.toDataURL(`${origin}/${data.link.slug}`, {
       width: 320,
       margin: 2,
-      color: { dark: "#141413", light: "#FFFFFF" },
+      color: { dark: "#0D0F12", light: "#FFFFFF" },
     })
       .then(setQrDataUrl)
       .catch(console.error);
@@ -83,59 +87,59 @@ export function AnalyticsView({
   );
 
   const statusBadge = !data.link.is_active
-    ? { label: "Paused", dot: "bg-[#9A6312]", cls: "text-[#9A6312] bg-[#FBF3E4]" }
+    ? { label: "Paused", dot: "bg-amber-400", cls: "text-amber-300 bg-amber-500/10 border-amber-500/20" }
     : isExpired
-      ? { label: "Expired", dot: "bg-[#B4232C]", cls: "text-[#B4232C] bg-[#FCECED]" }
-      : { label: "Active", dot: "bg-[#146C4B]", cls: "text-[#146C4B] bg-[#EAF4EF]" };
+      ? { label: "Expired", dot: "bg-rose-400", cls: "text-rose-300 bg-rose-500/10 border-rose-500/20" }
+      : { label: "Active", dot: "bg-[#10B981]", cls: "text-[#10B981] bg-[#10B981]/10 border-[#10B981]/20" };
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8 space-y-6">
       {/* Header */}
-      <div className="flex flex-col gap-4 border-b border-[#DFDCD2] pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
           {mode === "owner" ? (
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#5D5A52] transition hover:text-[#141413]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#949BA8] transition hover:text-[#F3F5F8]"
             >
-              <ArrowLeft className="h-3 w-3" />
-              Dashboard
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Dashboard
             </Link>
           ) : (
-            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[#D9441E]">
-              <span className="h-1.5 w-1.5 bg-[#D9441E]" />
-              Public Telemetry Sheet
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#38BDF8]/25 bg-[#38BDF8]/10 px-2.5 py-0.5 text-[11px] font-medium text-[#38BDF8]">
+              <Globe className="h-3 w-3" />
+              Public Live Telemetry
             </span>
           )}
 
-          <div className="mt-2 flex flex-wrap items-center gap-3">
-            <h1 className="font-display text-4xl leading-none text-[#141413]">
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-semibold tracking-[-0.02em] text-[#F3F5F8]">
               {data.link.title || `/${data.link.slug}`}
             </h1>
             <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.1em] ${statusBadge.cls}`}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium ${statusBadge.cls}`}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${statusBadge.dot}`} />
               {statusBadge.label}
             </span>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
+          <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs">
             <a
               href={shortUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 font-medium text-[#D9441E] hover:underline underline-offset-4"
+              className="inline-flex items-center gap-1 text-[#10B981] hover:underline"
             >
               {shortUrl}
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
-            <span className="text-[#B8B3A6]">→</span>
+            <span className="text-[#636B78]">→</span>
             <a
               href={data.link.original_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="max-w-md truncate text-[#5D5A52] hover:text-[#141413]"
+              className="max-w-md truncate text-[#949BA8] hover:text-[#F3F5F8]"
             >
               {data.link.original_url}
             </a>
@@ -145,18 +149,18 @@ export function AnalyticsView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={() => copyText(shortUrl, "short")}
-            className="inline-flex items-center gap-1.5 border border-[#DFDCD2] bg-white px-3.5 py-2 font-mono text-[11px] font-medium text-[#141413] transition hover:border-[#141413] cursor-pointer"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#232830] bg-[#14171C] px-3 py-1.5 text-xs font-medium text-[#F3F5F8] transition hover:border-[#313844] cursor-pointer"
           >
-            {copiedShort ? <Check className="h-3.5 w-3.5 text-[#146C4B]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copiedShort ? <Check className="h-3.5 w-3.5 text-[#10B981]" /> : <Copy className="h-3.5 w-3.5 text-[#949BA8]" />}
             {copiedShort ? "Copied" : "Copy Link"}
           </button>
 
           {data.link.is_public_stats && (
             <button
               onClick={() => copyText(publicStatsUrl, "stats")}
-              className="inline-flex items-center gap-1.5 border border-[#DFDCD2] bg-white px-3.5 py-2 font-mono text-[11px] font-medium text-[#141413] transition hover:border-[#141413] cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#232830] bg-[#14171C] px-3 py-1.5 text-xs font-medium text-[#F3F5F8] transition hover:border-[#313844] cursor-pointer"
             >
-              {copiedStats ? <Check className="h-3.5 w-3.5 text-[#146C4B]" /> : <Share2 className="h-3.5 w-3.5" />}
+              {copiedStats ? <Check className="h-3.5 w-3.5 text-[#10B981]" /> : <Share2 className="h-3.5 w-3.5 text-[#949BA8]" />}
               {copiedStats ? "Stats Copied" : "Share Stats"}
             </button>
           )}
@@ -165,40 +169,36 @@ export function AnalyticsView({
             <button
               onClick={onRefresh}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 bg-[#141413] px-3.5 py-2 font-mono text-[11px] font-medium text-[#F6F4EE] transition hover:bg-[#2E2D2A] disabled:opacity-60 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#10B981] px-3 py-1.5 text-xs font-semibold text-[#062218] transition hover:bg-[#34D399] disabled:opacity-60 cursor-pointer"
             >
-              <RefreshCw className={`h-3 w-3 ${refreshing ? "animate-spin" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
               Refresh
             </button>
           )}
         </div>
       </div>
 
-      {/* Continuous 4-Column KPI Strip */}
-      <div className="mt-6 grid grid-cols-2 border border-[#DFDCD2] bg-white lg:grid-cols-4">
-        <StatCell
-          index="01"
+      {/* KPI Strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <MetricCard
           label="Total Clicks"
           value={data.totalClicks.toLocaleString()}
           sub="All-time redirects"
+          icon={<MousePointerClick className="h-4 w-4 text-[#10B981]" />}
         />
-        <StatCell
-          index="02"
+        <MetricCard
           label="Last 24 Hours"
           value={data.clicksLast24h.toLocaleString()}
           sub="Rolling window"
-          borderLeft
+          icon={<Clock className="h-4 w-4 text-[#38BDF8]" />}
         />
-        <StatCell
-          index="03"
+        <MetricCard
           label="Last 7 Days"
           value={data.clicksLast7d.toLocaleString()}
-          sub="Weekly volume"
-          borderTopMobile
-          borderLeftLg
+          sub="Weekly velocity"
+          icon={<TrendingUp className="h-4 w-4 text-[#10B981]" />}
         />
-        <StatCell
-          index="04"
+        <MetricCard
           label="Top Referrer"
           value={data.referrers[0]?.name || "Direct"}
           sub={
@@ -207,98 +207,89 @@ export function AnalyticsView({
               : "No clicks logged yet"
           }
           isMono
-          borderTopMobile
-          borderLeft
+          icon={<Globe className="h-4 w-4 text-[#38BDF8]" />}
         />
       </div>
 
-      {/* Chart + QR Panel */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2 border border-[#DFDCD2] bg-white p-5 sm:p-6">
-          <div className="mb-5 flex items-end justify-between border-b border-[#DFDCD2] pb-3">
+      {/* Chart + QR Bento */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="lg:col-span-2 panel-surface rounded-xl p-5">
+          <div className="mb-4 flex items-center justify-between">
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
-                Time Series · UTC
-              </p>
-              <h2 className="mt-0.5 font-display text-2xl leading-none text-[#141413]">
-                Clicks Over Time
-              </h2>
+              <h2 className="text-sm font-semibold text-[#F3F5F8]">14-Day Click Velocity</h2>
+              <p className="text-xs text-[#636B78]">Daily redirect volume (UTC)</p>
             </div>
-            <span className="border border-[#DFDCD2] bg-[#FAF9F5] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.12em] text-[#5D5A52]">
-              14 Days
+            <span className="rounded-md border border-[#232830] bg-[#0D0F12] px-2.5 py-1 font-mono text-[11px] text-[#949BA8]">
+              14D
             </span>
           </div>
 
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data.timeline} margin={{ top: 8, right: 16, left: -24, bottom: 0 }}>
+              <AreaChart data={data.timeline} margin={{ top: 8, right: 18, left: -22, bottom: 0 }}>
                 <defs>
-                  <linearGradient id="vermilionFill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#D9441E" stopOpacity={0.2} />
-                    <stop offset="95%" stopColor="#D9441E" stopOpacity={0} />
+                  <linearGradient id="analyticsFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#10B981" stopOpacity={0.28} />
+                    <stop offset="100%" stopColor="#38BDF8" stopOpacity={0} />
+                  </linearGradient>
+                  <linearGradient id="analyticsStroke" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#10B981" />
+                    <stop offset="100%" stopColor="#38BDF8" />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="2 4" stroke="#E5E2D8" vertical={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#1E232B" vertical={false} />
                 <XAxis
                   dataKey="label"
-                  tick={{ fill: "#8A867C", fontSize: 10, fontFamily: "var(--font-mono)" }}
+                  tick={{ fill: "#636B78", fontSize: 10, fontFamily: "var(--font-mono)" }}
                   tickLine={false}
-                  axisLine={{ stroke: "#DFDCD2" }}
-                  padding={{ left: 6, right: 14 }}
+                  axisLine={false}
+                  padding={{ left: 6, right: 16 }}
                   minTickGap={18}
                 />
                 <YAxis
                   allowDecimals={false}
-                  tick={{ fill: "#8A867C", fontSize: 10, fontFamily: "var(--font-mono)" }}
+                  tick={{ fill: "#636B78", fontSize: 10, fontFamily: "var(--font-mono)" }}
                   tickLine={false}
                   axisLine={false}
                 />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: "#141413",
-                    borderColor: "#141413",
-                    borderRadius: "2px",
-                    fontSize: "11px",
+                    backgroundColor: "#0A0C0F",
+                    borderColor: "#232830",
+                    borderRadius: "8px",
+                    fontSize: "12px",
                     fontFamily: "var(--font-mono)",
-                    color: "#F6F4EE",
+                    color: "#F3F5F8",
                   }}
-                  itemStyle={{ color: "#F6F4EE" }}
-                  labelStyle={{ color: "#A39E93", marginBottom: "2px" }}
                 />
                 <Area
                   type="monotone"
                   dataKey="clicks"
                   name="Clicks"
-                  stroke="#D9441E"
+                  stroke="url(#analyticsStroke)"
                   strokeWidth={2}
                   fillOpacity={1}
-                  fill="url(#vermilionFill)"
-                  activeDot={{ r: 4, fill: "#D9441E", stroke: "#FFFFFF", strokeWidth: 2 }}
+                  fill="url(#analyticsFill)"
+                  activeDot={{ r: 4, fill: "#10B981", stroke: "#0D0F12", strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* QR Specimen & Sharing */}
-        <div className="border border-[#DFDCD2] bg-white p-5 sm:p-6 flex flex-col justify-between">
+        {/* QR Specimen */}
+        <div className="panel-surface rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <div className="border-b border-[#DFDCD2] pb-3">
-              <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
-                QR Specimen
-              </p>
-              <h2 className="mt-0.5 font-display text-2xl leading-none text-[#141413]">
-                Scan &amp; Share
-              </h2>
-            </div>
+            <h2 className="text-sm font-semibold text-[#F3F5F8]">QR Code</h2>
+            <p className="mt-0.5 text-xs text-[#636B78]">Download high-res PNG for sharing</p>
 
             <div className="mt-5 flex justify-center">
-              <div className="border border-[#DFDCD2] bg-white p-3">
+              <div className="rounded-xl bg-white p-3">
                 {qrDataUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={qrDataUrl} alt="QR Code" className="h-36 w-36" />
                 ) : (
-                  <div className="h-36 w-36 animate-pulse bg-[#EFECE4]" />
+                  <div className="h-36 w-36 animate-pulse rounded bg-zinc-200" />
                 )}
               </div>
             </div>
@@ -307,20 +298,20 @@ export function AnalyticsView({
           <div className="mt-5 space-y-2.5">
             <button
               onClick={downloadQr}
-              className="w-full inline-flex items-center justify-center gap-1.5 bg-[#D9441E] px-3 py-2.5 font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-white transition hover:bg-[#BC3614] cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#232830] bg-[#191D24] py-2 text-xs font-medium text-[#F3F5F8] transition hover:border-[#313844] cursor-pointer"
             >
-              <Download className="h-3.5 w-3.5" />
-              Download PNG
+              <Download className="h-3.5 w-3.5 text-[#10B981]" />
+              Download QR PNG
             </button>
 
             {mode === "owner" && onTogglePublicStats && (
-              <label className="flex items-center justify-between border border-[#DFDCD2] bg-[#FAF9F5] px-3 py-2.5 cursor-pointer">
-                <span className="font-mono text-[11px] text-[#5D5A52]">Public stats URL</span>
+              <label className="flex items-center justify-between rounded-lg border border-[#232830] bg-[#0D0F12] px-3 py-2 cursor-pointer">
+                <span className="text-xs text-[#949BA8]">Public stats URL</span>
                 <input
                   type="checkbox"
                   checked={data.link.is_public_stats}
                   onChange={(e) => onTogglePublicStats(e.target.checked)}
-                  className="h-4 w-4 accent-[#D9441E] cursor-pointer"
+                  className="h-4 w-4 accent-[#10B981] cursor-pointer"
                 />
               </label>
             )}
@@ -328,58 +319,51 @@ export function AnalyticsView({
         </div>
       </div>
 
-      {/* 2x2 Breakdown Grid */}
-      <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-        <BreakdownPanel index="01" title="Top Referrers" items={data.referrers} empty="No referrers logged yet." />
-        <BreakdownPanel index="02" title="Devices" items={data.devices} empty="No device data yet." />
-        <BreakdownPanel index="03" title="Browsers" items={data.browsers} empty="No browser data yet." />
-        <BreakdownPanel index="04" title="Countries" items={data.countries} empty="No country data yet." />
+      {/* 2x2 Breakdowns */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <BreakdownCard title="Top Referrers" items={data.referrers} empty="No referrers logged yet." />
+        <BreakdownCard title="Devices" items={data.devices} empty="No device data yet." />
+        <BreakdownCard title="Browsers" items={data.browsers} empty="No browser data yet." />
+        <BreakdownCard title="Countries" items={data.countries} empty="No country data yet." />
       </div>
 
-      {/* Recent Redirect Activity Ledger */}
-      <div className="mt-6 border border-[#DFDCD2] bg-white">
-        <div className="flex items-center justify-between border-b border-[#DFDCD2] bg-[#FAF9F5] px-5 py-3.5">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A867C]">
-              Event Log · Latest 20
-            </p>
-            <h2 className="mt-0.5 font-display text-2xl leading-none text-[#141413]">
-              Recent Redirect Activity
-            </h2>
-          </div>
+      {/* Recent Redirects Table */}
+      <div className="panel-surface rounded-xl overflow-hidden">
+        <div className="border-b border-[#232830] px-5 py-3.5">
+          <h2 className="text-sm font-semibold text-[#F3F5F8]">Recent Redirect Activity</h2>
+          <p className="text-xs text-[#636B78]">Latest 20 clicks recorded in PostgreSQL</p>
         </div>
 
         {data.recentClicks.length === 0 ? (
-          <p className="px-5 py-10 text-center text-xs text-[#5D5A52]">
-            No clicks recorded yet. Open your short link in a new tab and click Refresh to inspect
-            live telemetry.
+          <p className="px-5 py-10 text-center text-xs text-[#636B78]">
+            No clicks recorded yet. Open your short link in a new tab and click Refresh.
           </p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-[#DFDCD2] font-mono text-[10px] uppercase tracking-[0.12em] text-[#8A867C]">
-                  <th className="px-5 py-3 font-medium">Timestamp</th>
-                  <th className="px-4 py-3 font-medium">Referrer</th>
-                  <th className="px-4 py-3 font-medium">Device / OS</th>
-                  <th className="px-4 py-3 font-medium">Browser</th>
-                  <th className="px-5 py-3 font-medium text-right">Location</th>
+                <tr className="border-b border-[#232830] bg-[#101318] font-mono text-[10px] uppercase tracking-[0.1em] text-[#636B78]">
+                  <th className="py-2.5 pl-5 pr-3 font-medium">Timestamp</th>
+                  <th className="py-2.5 px-3 font-medium">Referrer</th>
+                  <th className="py-2.5 px-3 font-medium">Device / OS</th>
+                  <th className="py-2.5 px-3 font-medium">Browser</th>
+                  <th className="py-2.5 pl-3 pr-5 font-medium text-right">Country</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EFECE4]">
+              <tbody className="divide-y divide-[#1E232B]">
                 {data.recentClicks.map((row) => (
-                  <tr key={row.id} className="transition hover:bg-[#FAF9F5]">
-                    <td className="px-5 py-3 whitespace-nowrap font-mono text-[11px] tabular-nums text-[#5D5A52]">
+                  <tr key={row.id} className="transition hover:bg-[#191D24]/60">
+                    <td className="py-2.5 pl-5 pr-3 whitespace-nowrap font-mono text-[11px] tabular-nums text-[#949BA8]">
                       {new Date(row.clicked_at).toLocaleString()}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs font-medium text-[#141413]">
+                    <td className="py-2.5 px-3 font-mono text-xs font-medium text-[#F3F5F8]">
                       {row.referrer}
                     </td>
-                    <td className="px-4 py-3 text-[#5D5A52]">
-                      {row.device_type} <span className="text-[#B8B3A6]">·</span> {row.os}
+                    <td className="py-2.5 px-3 text-[#949BA8]">
+                      {row.device_type} · <span className="text-[#636B78]">{row.os}</span>
                     </td>
-                    <td className="px-4 py-3 text-[#5D5A52]">{row.browser}</td>
-                    <td className="px-5 py-3 text-right font-mono text-[11px] text-[#141413]">
+                    <td className="py-2.5 px-3 text-[#949BA8]">{row.browser}</td>
+                    <td className="py-2.5 pl-3 pr-5 text-right font-mono text-[11px] text-[#F3F5F8]">
                       {row.country}
                     </td>
                   </tr>
@@ -393,85 +377,70 @@ export function AnalyticsView({
   );
 }
 
-function StatCell({
-  index,
+function MetricCard({
   label,
   value,
   sub,
+  icon,
   isMono = false,
-  borderLeft = false,
-  borderLeftLg = false,
-  borderTopMobile = false,
 }: {
-  index: string;
   label: string;
   value: string;
   sub: string;
+  icon: React.ReactNode;
   isMono?: boolean;
-  borderLeft?: boolean;
-  borderLeftLg?: boolean;
-  borderTopMobile?: boolean;
 }) {
   return (
-    <div
-      className={`p-5 ${borderLeft ? "border-l border-[#DFDCD2]" : ""} ${
-        borderLeftLg ? "lg:border-l lg:border-[#DFDCD2]" : ""
-      } ${borderTopMobile ? "border-t border-[#DFDCD2] lg:border-t-0" : ""}`}
-    >
-      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em]">
-        <span className="text-[#8A867C]">{label}</span>
-        <span className="text-[#D9441E]">{index}</span>
+    <div className="panel-surface rounded-xl p-4">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-[#949BA8]">{label}</span>
+        {icon}
       </div>
       <div
-        className={`mt-2.5 truncate tabular-nums text-[#141413] ${
-          isMono ? "font-mono text-lg font-semibold pt-1" : "font-display text-4xl leading-none"
+        className={`mt-2.5 truncate tabular-nums font-semibold tracking-[-0.02em] text-[#F3F5F8] ${
+          isMono ? "font-mono text-base pt-1" : "text-2xl"
         }`}
       >
         {value}
       </div>
-      <p className="mt-1.5 font-mono text-[11px] text-[#8A867C]">{sub}</p>
+      <p className="mt-1 text-[11px] text-[#636B78]">{sub}</p>
     </div>
   );
 }
 
-function BreakdownPanel({
-  index,
+function BreakdownCard({
   title,
   items,
   empty,
 }: {
-  index: string;
   title: string;
   items: AnalyticsBucket[];
   empty: string;
 }) {
   return (
-    <div className="border border-[#DFDCD2] bg-white p-5 sm:p-6">
-      <div className="flex items-center justify-between border-b border-[#DFDCD2] pb-3">
-        <h3 className="font-display text-2xl leading-none text-[#141413]">{title}</h3>
-        <span className="font-mono text-[10px] tracking-[0.12em] text-[#D9441E]">{index}</span>
-      </div>
-
+    <div className="panel-surface rounded-xl p-5">
+      <h3 className="text-sm font-semibold text-[#F3F5F8]">{title}</h3>
       {items.length === 0 ? (
-        <p className="mt-6 text-center font-mono text-xs text-[#8A867C]">{empty}</p>
+        <p className="mt-6 text-center text-xs text-[#636B78]">{empty}</p>
       ) : (
-        <div className="mt-4 space-y-3.5">
-          {items.map((item, i) => (
+        <div className="mt-4 space-y-3">
+          {items.map((item, idx) => (
             <div key={item.name}>
-              <div className="mb-1.5 flex items-center justify-between text-xs">
-                <span className="truncate font-medium text-[#141413]">{item.name}</span>
-                <span className="font-mono text-[11px] tabular-nums text-[#5D5A52]">
-                  {item.count}{" "}
-                  <span className="text-[#8A867C]">({item.percentage}%)</span>
+              <div className="mb-1 flex items-center justify-between text-xs">
+                <span className="truncate font-medium text-[#F3F5F8]">{item.name}</span>
+                <span className="font-mono text-[11px] tabular-nums text-[#949BA8]">
+                  {item.count} <span className="text-[#636B78]">({item.percentage}%)</span>
                 </span>
               </div>
-              <div className="h-1.5 w-full bg-[#EFECE4]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#1D222B]">
                 <div
-                  className="h-full"
+                  className="h-full rounded-full"
                   style={{
-                    width: `${Math.max(3, item.percentage)}%`,
-                    backgroundColor: i === 0 ? "#D9441E" : "#141413",
-                    opacity: i === 0 ? 1 : Math.max(0.25, 0.85 - i * 0.12),
+                    width: `${Math.max(4, item.percentage)}%`,
+                    background:
+                      idx === 0
+                        ? "linear-gradient(90deg, #10B981, #38BDF8)"
+                        : "#313844",
                   }}
                 />
               </div>

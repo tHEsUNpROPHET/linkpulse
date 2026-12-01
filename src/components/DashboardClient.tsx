@@ -61,6 +61,7 @@ export function DashboardClient({ userName }: { userName: string }) {
     topLink: null,
   });
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "active" | "paused" | "expired">("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -89,8 +90,9 @@ export function DashboardClient({ userName }: { userName: string }) {
 
   const [qrModalLink, setQrModalLink] = useState<DbLink | null>(null);
 
-  const fetchLinks = useCallback(async () => {
-    setLoading(true);
+  const fetchLinks = useCallback(async (isInitial = false) => {
+    if (isInitial) setLoading(true);
+    else setRefreshing(true);
     try {
       const params = new URLSearchParams();
       if (search.trim()) params.set("search", search.trim());
@@ -105,13 +107,14 @@ export function DashboardClient({ userName }: { userName: string }) {
       }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }, [search, statusFilter]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      fetchLinks();
-    }, 150);
+      fetchLinks(false);
+    }, 120);
     return () => clearTimeout(timer);
   }, [fetchLinks]);
 
@@ -552,7 +555,7 @@ export function DashboardClient({ userName }: { userName: string }) {
             </p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className={`overflow-x-auto transition-opacity duration-150 ${refreshing ? "opacity-65" : "opacity-100"}`}>
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-[#222831] bg-[#10141A] text-[11px] font-medium text-[#7C8594]">
@@ -651,8 +654,15 @@ export function DashboardClient({ userName }: { userName: string }) {
                           </button>
                           <button
                             onClick={() => handleToggleActive(link)}
-                            className="rounded-md p-1.5 text-[#7C8594] transition hover:bg-[#232830] hover:text-[#F3F5F8] cursor-pointer"
-                            title={link.is_active ? "Pause link" : "Resume link"}
+                            disabled={isExpired && link.is_active}
+                            className="rounded-md p-1.5 text-[#7C8594] transition hover:bg-[#232830] hover:text-[#F3F5F8] disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                            title={
+                              isExpired && link.is_active
+                                ? "Link expired — edit expiration date to reactivate"
+                                : link.is_active
+                                  ? "Pause link"
+                                  : "Resume link"
+                            }
                           >
                             {link.is_active ? (
                               <Pause className="h-3.5 w-3.5" />
@@ -722,7 +732,7 @@ export function DashboardClient({ userName }: { userName: string }) {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className={editingLink ? "grid grid-cols-1 gap-4" : "grid grid-cols-1 gap-4 sm:grid-cols-2"}>
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-[#949BA8]">
                     Label / Title

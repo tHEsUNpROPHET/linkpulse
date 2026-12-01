@@ -13,9 +13,33 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://lnkp.vercel.app"),
   title: "LinkPulse — URL Shortener & Real-Time Click Analytics",
   description:
     "Fast URL shortener with custom aliases, expiration controls, downloadable QR codes, and real-time click telemetry. Built by Wojciech Kozłowski.",
+  openGraph: {
+    title: "LinkPulse — URL Shortener & Real-Time Click Analytics",
+    description:
+      "Custom short URLs, pure HTTP 302 redirects, 14-day click velocity charts, downloadable QR codes, and real-time click telemetry built with Next.js and PostgreSQL.",
+    url: "https://lnkp.vercel.app",
+    siteName: "LinkPulse",
+    images: [
+      {
+        url: "/og-dashboard.png",
+        width: 1440,
+        height: 900,
+        alt: "LinkPulse dark-mode URL shortener and real-time click analytics dashboard",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "LinkPulse — URL Shortener & Real-Time Click Analytics",
+    description:
+      "Custom short URLs, HTTP 302 redirects, 14-day click velocity charts, and downloadable QR codes.",
+    images: ["/og-dashboard.png"],
+  },
 };
 
 export default function RootLayout({

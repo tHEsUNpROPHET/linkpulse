@@ -4,11 +4,12 @@ import { cookies } from "next/headers";
 const COOKIE_NAME = "lp_session";
 
 function getSecretKey(): Uint8Array {
-  const raw =
-    process.env.JWT_SECRET ||
-    process.env.DATABASE_URL ||
-    "linkpulse-local-dev-secret-change-in-production";
-  return new TextEncoder().encode(raw);
+  const secret = process.env.JWT_SECRET;
+  if (!secret && process.env.NODE_ENV === "production") {
+    throw new Error("JWT_SECRET must be set in production");
+  }
+  // Fixed fallback is for local development only; production never reaches it.
+  return new TextEncoder().encode(secret || "linkpulse-dev-only-secret");
 }
 
 export interface SessionUser {

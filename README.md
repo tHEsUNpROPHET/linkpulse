@@ -1,6 +1,6 @@
 # LinkPulse — URL Shortener & Click Telemetry
 
-Built by **Wojciech Kozłowski**.
+Built by **Wojciech Kozłowski** using AI-assisted development (Google Antigravity).
 
 A full-stack URL shortener with custom aliases, link expiration, downloadable QR codes, public stats pages, and real-time click telemetry built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, and **Neon Serverless PostgreSQL**.
 
